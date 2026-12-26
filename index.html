@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Market Universe | Phase 04.1 · Touchless POC</title>
+<style>
+:root{color-scheme:dark;--ink:#e9f2fa;--muted:#91a7b9;--line:#ffffff20;--teal:#8dfde0;--amber:#ffc599;--bg:#05090f}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif} button,input{font:inherit} button{color:inherit;border:1px solid var(--line);background:#0e1824b5;cursor:pointer;border-radius:9px;padding:9px 13px}button:hover,button:focus-visible{border-color:#8dfde0;outline:none}button:disabled{opacity:.4;cursor:default}#space{width:100%;height:100%;display:block;position:absolute;inset:0;touch-action:none}#ui{position:absolute;inset:0;pointer-events:none}.interactive,button,input{pointer-events:auto}
+header{position:absolute;top:0;left:0;right:0;padding:28px 36px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;background:linear-gradient(#04080fc9,transparent)}.brand{display:flex;gap:12px;align-items:center}.mark{width:36px;height:36px;border:1px solid #88d7c6;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 25px #67ffe22a}.mark:before{content:"";width:16px;height:25px;border:1px solid #89eedc;border-radius:50%;transform:rotate(40deg)}.eyebrow{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:var(--muted);font-weight:600}.brand strong{font-size:18px;font-weight:500;letter-spacing:.015em}.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.status{color:#a4b8c7;font-size:11px;letter-spacing:.11em;display:flex;gap:8px;align-items:center}.status:before{content:"";width:6px;height:6px;background:#e5ba78;border-radius:50%;box-shadow:0 0 10px #e5ba78}
+#intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse,#07121c30,#03070bcf);transition:opacity 1.1s;pointer-events:auto}#intro.hidden{opacity:0;pointer-events:none}#intro>div{max-width:850px;padding:28px}.intro-title{font-size:clamp(48px,8vw,124px);font-weight:200;letter-spacing:-.07em;line-height:.96;margin:25px 0 16px;text-shadow:0 0 70px #84ebbd45}.intro-title em{display:block;font:inherit;color:#a7e4d4}.intro-copy{font-size:clamp(15px,1.7vw,23px);color:#b8c9d5;margin:24px 0 35px}#enter{background:#b0f0dd;color:#06281f;border:0;border-radius:30px;padding:14px 28px;font-weight:650;box-shadow:0 0 40px #8ef9cf30}.intro-note{margin-top:22px;font-size:11px;color:#a1b0bb;letter-spacing:.07em}
+#overview{position:absolute;left:36px;top:100px;width:240px}.big{font-size:38px;letter-spacing:-.055em;font-weight:300;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:7px}.up{color:var(--teal)}.down{color:var(--amber)}.small{font-size:12px;color:var(--muted)}.breadth{display:flex;height:4px;gap:3px;margin:15px 0 7px;border-radius:5px;overflow:hidden}.breadth i{display:block;background:var(--teal)}.breadth i+i{background:var(--amber)}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+#searchbox{position:absolute;right:36px;top:97px;width:242px;z-index:3}#search{width:100%;border:1px solid var(--line);background:#091522c9;color:var(--ink);padding:10px 13px;border-radius:10px;outline:none}#search:focus{border-color:#8dfde0}#results{background:#0b1724f5;border-radius:10px;margin-top:5px;max-height:50vh;overflow:auto;box-shadow:0 14px 55px #0009}#results button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0}.empty{padding:12px;color:var(--muted)}
+#detail{position:absolute;right:36px;top:155px;width:280px;max-height:calc(100vh - 260px);overflow:auto;border:1px solid var(--line);background:linear-gradient(155deg,#142534e8,#08121de8);border-radius:15px;padding:20px;backdrop-filter:blur(16px);transition:opacity .3s;z-index:2}#detail[hidden]{display:none}.close{padding:4px 9px;font-size:17px}.detail-title{font-size:25px;line-height:1.1;font-weight:500;margin:15px 0 8px}.metric{padding:12px 0;border-bottom:1px solid #ffffff15} .metric:last-child{border:0}.metric b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.stock-list button{display:flex;justify-content:space-between;width:100%;border:0;border-radius:4px;background:transparent;padding:7px 0;text-align:left;font-size:12px}.stock-list button:hover{background:#ffffff10}.hint{color:#b6c6d4;font-size:11px;line-height:1.5}
+#nav{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:calc(100% - 64px);max-width:1050px}.sectors{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.sector-btn{font-size:11px;letter-spacing:.02em;padding:8px 12px;white-space:nowrap;background:#0c1822dc}.sector-btn.active{border-color:#a7efdb;background:#15362e}.footer{display:flex;gap:14px;align-items:center;justify-content:center;font-size:11px;color:#a5b6c5;flex-wrap:wrap}.legend{position:absolute;left:36px;bottom:40px;font-size:11px;color:#a9b9c5;line-height:1.8}.legend span{display:block}.legend i{font-style:normal;font-size:13px;margin-right:5px}.legend .dot{font-size:14px}#scenarios{position:absolute;right:36px;bottom:35px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#scenario{padding:8px 10px;border-radius:8px;background:#101d2a;border:1px solid var(--line);color:var(--ink);pointer-events:auto;font-size:12px}#readout{position:absolute;left:50%;top:92px;transform:translateX(-50%);text-align:center;font-size:12px;color:#bdd4df;letter-spacing:.10em;text-transform:uppercase;white-space:nowrap}
+#toast{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#07141edc;border:1px solid #8bdec555;border-radius:20px;padding:15px 24px;opacity:0;transition:.3s;font-size:14px}#toast.show{opacity:1}
+body.cinema header,body.cinema #overview,body.cinema #searchbox,body.cinema #nav,body.cinema #legend,body.cinema #scenarios,body.cinema #detail{opacity:0;pointer-events:none}body.cinema .interactive,body.cinema button,body.cinema input{pointer-events:none}body.cinema #intro{pointer-events:auto}#cinema-label{display:none;position:absolute;top:22px;left:25px;letter-spacing:.13em;color:#b5c8d0;font-size:11px}body.cinema #cinema-label{display:block}#cinema-exit{display:none;position:absolute;top:18px;right:20px;pointer-events:auto!important}body.cinema #cinema-exit{display:block}
+@media(max-width:900px){header{padding:18px 19px}#overview{left:19px;top:80px;width:155px}.big{font-size:29px}#readout{top:80px;font-size:10px}#searchbox{right:19px;top:80px;width:185px}#detail{right:19px;top:132px;width:245px;max-height:calc(100vh - 230px)}#legend{display:none}#scenarios{right:19px;bottom:90px}#nav{bottom:12px;width:96%}.footer{font-size:10px}.sector-btn{padding:6px 9px}#overview .small{font-size:10px}.brand strong{font-size:15px}.right button{font-size:11px;padding:7px 8px}}
+@media(max-width:600px){.status{font-size:9px;letter-spacing:0;position:absolute;left:12px;top:49px}.brand .eyebrow{font-size:8px}.mark{width:29px;height:29px}.right{gap:4px}header{padding:12px}#overview{left:12px;top:65px;width:126px}#searchbox{right:12px;top:65px;width:150px}#readout{top:146px}#detail{top:auto;bottom:117px;right:12px;width:min(265px,75%);max-height:45vh;padding:14px}#scenarios{bottom:108px;right:12px}#detail:not([hidden])~#scenarios{display:none}.footer{gap:6px}#nav{bottom:8px}.intro-title{font-size:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sound-entry{display:block;margin:12px auto 0;background:#101e2a8c;border-color:#91d4c441;border-radius:30px;padding:10px 19px;color:#bdebdc}
+#intro{background:radial-gradient(ellipse at center,#07121c12,#03070be0 85%)}.intro-title em{background:linear-gradient(110deg,#daf8ee,#8edbd1 47%,#f0c690);background-clip:text;color:transparent}
+#tour-caption{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);text-align:center;min-width:220px;background:#07121cd9;border:1px solid #a4e4dd25;border-radius:18px;padding:17px 25px;backdrop-filter:blur(12px);pointer-events:none}
+#tour-caption strong{display:block;font-size:24px;font-weight:400;letter-spacing:-.03em;margin:3px 0}#tour-fact{color:#c0d4e0;font-size:12px}
+#tour[aria-pressed="true"],#sound[aria-pressed="true"]{border-color:#82f2cb;color:#b1f6df;background:#123126}
+body.cinema #tour-caption{bottom:35px}
+@media(max-width:700px){.right #tour{display:none}.right #sound{font-size:10px;padding:7px}.brand strong{font-size:13px}.brand .eyebrow{letter-spacing:.07em}#tour-caption{bottom:135px}}
+
+.intro-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.intro-actions .sound-entry{margin:12px 0 0}
+#gestureHUD{position:absolute;left:25px;bottom:118px;width:240px;z-index:6;background:#08141eee;border:1px solid #80e9cf3a;border-radius:14px;padding:12px 14px;box-shadow:0 12px 38px #0006;backdrop-filter:blur(12px);pointer-events:auto}
+#gestureHUD[hidden],#previewBox[hidden],#handCursor[hidden],.gesture-chip[hidden]{display:none!important}
+.gh-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.gh-top button{padding:1px 7px;font-size:19px;line-height:1.2}.gh-top .eyebrow{font-size:9px}#gestureStatus{color:#aff4df;font-size:12px;font-weight:600;margin-top:3px;min-height:18px;overflow-wrap:anywhere}
+#gestureHow{font-size:11px;color:#b7cbd8;line-height:1.6;margin:7px 0}
+#previewBox{position:relative;width:100%;aspect-ratio:4/3;background:#03070b;border:1px solid #ffffff20;border-radius:8px;overflow:hidden;margin-top:8px}
+#gestureVideo{position:fixed;left:-10000px;top:0;width:320px;height:240px;opacity:0;pointer-events:none}
+#landmarkView{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gh-bottom{display:flex;gap:6px;margin-top:8px}.gh-bottom button{font-size:10px;padding:5px 8px}#gesturePrivacy{font-size:9px;color:#94a9b9;margin-top:8px}
+#handCursor{position:absolute;left:0;top:0;z-index:15;pointer-events:none;transform:translate(-50%,-50%);width:48px;height:48px}
+#handRing{position:absolute;inset:0;border:1.5px solid #b3ffe6;border-radius:50%;box-shadow:0 0 0 7px #83f4cf20,0 0 30px #81ffca66;display:grid;place-items:center;transition:background .12s,border .12s}
+#handRing:after{content:"";width:6px;height:6px;border-radius:50%;background:#eafff9;box-shadow:0 0 10px #8bf7d0}
+#handCursor.pinch #handRing{background:#80ffbc44;border:3px solid #d0ffe3}
+#handCursor.targeted #handRing{border-color:#ffdfa6;box-shadow:0 0 0 8px #ffcc8033,0 0 32px #ffd38966}
+#handTarget{position:absolute;top:56px;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;background:#0a1723e8;border:1px solid #ffffff22;color:#e9f8fa;padding:4px 10px;border-radius:12px;font-size:11px;text-align:center}
+#handTarget:empty{display:none}
+.gesture-chip{position:absolute;top:150px;left:25px;padding:8px 13px;border-radius:25px;border:1px solid #87e6cc55;background:#091b27e8;color:#ceefeb;font-size:12px;z-index:7;cursor:pointer}
+#gestureHome{top:192px}.gesture-chip.targeted{border:2px solid #ffd693;background:#433923}.gesture-chip span{margin-right:5px;color:#acffe1}
+#gestureEnable[aria-pressed="true"]{border-color:#83efcc;color:#b3ffdc;background:#123126}
+body.cinema #gestureHUD{bottom:24px;left:24px;width:225px;background:#07141bd9;pointer-events:auto}
+body.cinema #gestureHUD button,body.cinema .gesture-chip{pointer-events:auto}
+body.cinema #gestureHUD #previewBox{display:none!important}
+body.cinema #gestureBack,body.cinema #gestureHome{top:56px}
+body.cinema #gestureHome{top:98px}
+@media(max-width:900px){#gestureHUD{left:12px;bottom:115px;width:200px}#gestureBack{top:176px;left:12px}#gestureHome{top:216px;left:12px}header .right{max-width:58%}header .right button{padding:6px;font-size:10px}}
+@media(max-width:650px){#gestureHUD{left:10px;bottom:118px;width:172px;padding:9px}#gestureHow{font-size:10px}.gh-bottom button{font-size:9px;padding:5px}#gesturePrivacy{font-size:8px}#gestureBack{top:174px;left:10px}#gestureHome{top:212px;left:10px}#gestureHome,#gestureBack{font-size:11px}.brand .mark{display:none}}
+
+#orbitTools{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:3;white-space:nowrap}
+#orbitTools button{background:#0a1926dd;font-size:12px;line-height:1.15;padding:8px 11px}
+body.cinema #orbitTools{display:none}
+.gesture-settings{display:flex;gap:8px;align-items:center;justify-content:space-between;color:#b5cbd8;font-size:10px;margin-top:8px}
+.gesture-settings label{display:flex;align-items:center;gap:3px}.gesture-settings input{accent-color:#9df4d6}.gesture-settings select{background:#12232c;border:1px solid #45616d;color:#e4f4f1;border-radius:5px;font-size:10px;padding:3px}
+body.cinema .gesture-settings input,body.cinema .gesture-settings select{pointer-events:auto}
+#handProgress{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ffdca1 var(--dwell,0deg),transparent 0);mask:radial-gradient(transparent 62%,#000 64%,#000 74%,transparent 76%);opacity:0;transition:opacity .1s}
+#handCursor.targeted #handProgress{opacity:1}
+#handCursor.targeted #handRing{box-shadow:0 0 0 7px #ffcc801e,0 0 30px #ffd3894d}
+#handCursor.pinch #handRing{background:#80ffbc55}
+#gestureHUD{width:252px}#gestureHUD .gh-bottom{flex-wrap:wrap}
+@media(max-width:900px){#orbitTools{bottom:92px}#orbitTools button{font-size:11px;padding:7px 10px}#gestureHUD{width:210px}}
+@media(max-width:650px){#orbitTools{bottom:90px;gap:3px}#orbitTools button{padding:6px 8px;font-size:10px}#gestureHUD{width:182px;bottom:132px}#gestureHUD .gesture-settings{flex-wrap:wrap;gap:5px}#gestureHUD #gestureHow{font-size:9px}.right{max-width:63%}}
+@media(max-height:520px) and (orientation:landscape){header{padding:10px 18px}#overview{top:65px;left:18px}#readout{top:66px}#searchbox{top:65px;right:18px}#detail{top:100px;max-height:calc(100vh - 190px);right:16px;padding:12px}#nav{bottom:6px}.footer{display:none}#orbitTools{bottom:49px}#scenarios{bottom:50px}#gestureHUD{bottom:55px;left:12px;max-width:200px;padding:8px}#gestureBack{top:133px}#gestureHome{top:170px}#gesturePrivacy{display:none}#gestureHUD #previewBox{max-height:100px}}
+</style></head>
+<body>
+<audio id="ambient" preload="none" loop src="assets/market-ambient.mp3"></audio><canvas id="space" aria-label="Interactive sector galaxies. Use sector buttons or search to explore stocks."></canvas>
+<div id="ui">
+<header><div class="brand"><span class="mark" aria-hidden="true"></span><div><div class="eyebrow">Creative technologist · phase 04.1</div><strong>The Market Universe</strong></div></div><div class="right interactive"><span class="status">SIMULATED DATA</span><button id="gestureEnable" aria-pressed="false" title="Enable touchless hand tracking">Hand control</button><button id="sound" aria-pressed="false" title="Toggle ambient soundtrack">Sound off</button><button id="tour" aria-pressed="false" title="Automatic cinematic galaxy exploration">Galaxy tour</button><button id="cinema" title="Hide controls for projection">Cinema</button><button id="fullscreen">Fullscreen</button></div></header>
+<section id="overview" aria-label="Simulated market summary"><div class="eyebrow">Simulated universe move</div><div class="big" id="marketmove">—</div><div class="small">Cap-weighted · 50 example stocks</div><div class="breadth"><i id="upbar"></i><i id="downbar"></i></div><div class="row small"><span class="up" id="upcount"></span><span class="down" id="downcount"></span></div></section>
+<div id="readout">Market overview</div>
+<div id="searchbox" class="interactive"><input id="search" autocomplete="off" placeholder="Find a stock…" aria-label="Find a stock"><div id="results" hidden></div></div>
+<aside id="detail" class="interactive" hidden></aside>
+<div id="legend" class="legend"><span><i class="up">▲</i> Gain <i class="down">▼</i> Decline</span><span>Disc area = simulated cap</span><span>Pulse = simulated trading activity</span></div>
+<div id="scenarios"><label class="eyebrow" for="scenario">Market environment</label><select id="scenario" aria-label="Simulated market environment"><option value="mixed">Mixed session</option><option value="rising">Broad gains</option><option value="falling">Broad declines</option><option value="volatile">High volatility</option></select></div>
+<div id="orbitTools" class="interactive" aria-label="3D view controls"><button data-orbit="-1" aria-label="Orbit left">↶</button><button data-orbit="1" aria-label="Orbit right">↷</button><button id="tiltUp" aria-label="Tilt view up">↑</button><button id="tiltDown" aria-label="Tilt view down">↓</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="resetOrbit" title="Reset view angle">Reset 3D</button></div><nav id="nav" class="interactive"><div class="sectors" id="sectors"></div><div class="footer">Tap a galaxy or star · Drag to orbit · Pinch / scroll to zoom · G: hands · Esc: return</div></nav>
+<div id="cinema-label">SIMULATED MARKET DATA · THE MARKET UNIVERSE</div><div id="tour-caption" hidden><span class="eyebrow">Galaxy tour</span><strong id="tour-name"></strong><span id="tour-fact"></span></div><button id="cinema-exit">Exit cinema</button>
+<div id="gestureHUD" class="interactive" hidden>
+  <div class="gh-top"><div><div class="eyebrow">Touchless control</div><div id="gestureStatus" role="status">Camera off</div></div><button id="gestureStop" aria-label="Stop camera" title="Stop camera">×</button></div>
+  <div id="gestureHow">Point + hold to select · Pinch optional<br>Open palm to orbit · Two hands to zoom<br>Hold a fist to go back</div>
+  <video id="gestureVideo" autoplay muted playsinline aria-hidden="true"></video><div id="previewBox" hidden><canvas id="landmarkView" width="320" height="240" aria-label="Mirrored hand tracking preview"></canvas></div>
+  <div class="gh-bottom"><button id="gesturePreview" aria-pressed="false">Show preview</button><button id="gestureReset">Reset view</button></div>
+  <div class="gesture-settings"><label><input id="dwellSwitch" type="checkbox" checked> Aim &amp; hold</label><label>Reach <select id="reach"><option value=".22" selected>Easy</option><option value=".13">Wide</option><option value=".30">Compact</option></select></label></div><div id="gesturePrivacy">Camera processing is local. Internet loads the hand model.</div>
+</div>
+<div id="handCursor" hidden aria-hidden="true"><div id="handRing"></div><div id="handProgress"></div><div id="handTarget"></div></div>
+<div id="gestureBack" data-gesture-action="back" class="gesture-chip interactive" hidden><span>↶</span> Back</div>
+<div id="gestureHome" data-gesture-action="home" class="gesture-chip interactive" hidden><span>⌂</span> All market</div>
+<div id="toast" role="status"></div>
+<div id="intro"><div><div class="eyebrow">A data-driven visual experiment · simulated market</div><h1 class="intro-title">The Market<em>Universe.</em></h1><p class="intro-copy">The market. Like you've never seen it before.</p><button id="enter">Enter the universe &nbsp; →</button><div class="intro-actions"><button id="enterSound" class="sound-entry">Enter with sound ♫</button><button id="enterGesture" class="sound-entry">Explore with hands ✋</button></div><div class="intro-note">Six sector galaxies · Fifty example stocks · No live quotes</div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('space'), ctx=canvas.getContext('2d',{alpha:false}), PI=Math.PI, TAU=PI*2, reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,DPR=1,seed=2031;function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}function between(a,b){return a+(b-a)*rnd()}const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const defs=[
+['Banking',-350,-190,40,'#57d5d1',['HDFC Bank','ICICI Bank','SBI','Axis Bank','Kotak Bank','IndusInd Bank','Federal Bank','IDFC First Bank','Bank of Baroda']],
+['Technology',20,-230,-60,'#8baeff',['TCS','Infosys','HCLTech','Wipro','Tech Mahindra','LTIMindtree','Persistent','Coforge','Mphasis']],
+['Energy',360,-155,30,'#f0b768',['Reliance','ONGC','NTPC','Power Grid','Tata Power','Coal India','Indian Oil','BPCL']],
+['Auto',-345,175,-35,'#b99aff',['Maruti Suzuki','Tata Motors','Mahindra & Mahindra','Bajaj Auto','Eicher Motors','Hero MotoCorp','TVS Motor','Ashok Leyland']],
+['Healthcare',12,219,35,'#6ae1b2',['Sun Pharma','Dr Reddy’s','Cipla','Divi’s Labs','Lupin','Aurobindo Pharma','Biocon','Torrent Pharma']],
+['Consumer',355,180,-45,'#e8a2ba',['Hindustan Unilever','ITC','Nestlé India','Titan','Britannia','Dabur','Marico','Tata Consumer']]
+];
+const sectors=defs.map((v,i)=>({id:i,name:v[0],x:v[1],y:v[2],z:v[3],color:v[4],stocks:[],dust:[],tilt:i*.27+.15})),stocks=[];
+for(let s of sectors){defs[s.id][5].forEach((name,j)=>{let a=j*2.399963+s.id*.8,r=24+Math.sqrt(j+1)*23;let st={id:stocks.length,name,s,cap:Math.round(between(1,13)*10000*(j===0?2.4:1)),activity:between(.15,1),base:between(-2.1,2.2),move:0,x:s.x+Math.cos(a)*r,y:s.y+Math.sin(a)*r*.68,z:s.z+between(-42,42),phase:between(0,TAU)};s.stocks.push(st);stocks.push(st);});
+for(let j=0;j<850;j++){let arm=j%3,rad=Math.pow(rnd(),.64)*128,angle=arm*TAU/3+rad*.027+between(-.45,.45),x=Math.cos(angle)*rad,y=Math.sin(angle)*rad*.58,z=between(-14,14);let ct=Math.cos(s.tilt),si=Math.sin(s.tilt);s.dust.push({x:s.x+x*ct-y*si,y:s.y+x*si+y*ct,z:s.z+z,r:between(.3,1.6),a:between(.09,.64),phase:between(0,TAU)});}
+}
+// The decorative nebula sprites are separate from financial marks.
+function sprite(size,paint){const c=document.createElement('canvas');c.width=c.height=size;paint(c.getContext('2d'),size);return c;}
+function nebulaSprite(s){return sprite(512,(g,n)=>{let state=9001+s.id*999;const random=()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296};const c=n/2;
+g.globalCompositeOperation='lighter';
+// Wispy, layered gas clouds follow three spiral arms.
+for(let i=0;i<420;i++){let r=Math.pow(random(),.7)*190,a=(i%3)*TAU/3+r*.031+(random()-.5)*.95,x=c+Math.cos(a)*r,y=c+Math.sin(a)*r*.62,rad=5+random()*25;let gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,rgba(s.color,.014+random()*.045));gr.addColorStop(.42,rgba(s.color,.015));gr.addColorStop(1,rgba(s.color,0));g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);}
+let gr=g.createRadialGradient(c,c,0,c,c,75);gr.addColorStop(0,rgba('#edfaff',.34));gr.addColorStop(.18,rgba(s.color,.19));gr.addColorStop(1,rgba(s.color,0));g.fillStyle=gr;g.fillRect(c-75,c-75,150,150);
+});}
+function flareSprite(hex){return sprite(128,(g,n)=>{let c=n/2,gr=g.createRadialGradient(c,c,0,c,c,c);gr.addColorStop(0,'#ffffff');gr.addColorStop(.06,rgba(hex,.96));gr.addColorStop(.20,rgba(hex,.5));gr.addColorStop(.5,rgba(hex,.11));gr.addColorStop(1,rgba(hex,0));g.fillStyle=gr;g.fillRect(0,0,n,n);g.globalCompositeOperation='lighter';for(let a of [0,PI/2]){g.save();g.translate(c,c);g.rotate(a);let v=g.createLinearGradient(-c,0,c,0);v.addColorStop(0,rgba(hex,0));v.addColorStop(.5,rgba(hex,.46));v.addColorStop(1,rgba(hex,0));g.fillStyle=v;g.fillRect(-c,-.65,n,1.3);g.restore();}})}
+const nebula=sectors.map(nebulaSprite),flareUp=flareSprite('#82fbdc'),flareDown=flareSprite('#ffc19c');
+// Additional depth separates galaxy planes in a real 3D coordinate space.
+const depths=[-92,72,-118,115,-40,94];for(const s of sectors){const dz=depths[s.id];s.z+=dz;for(const st of s.stocks)st.z+=dz;for(const d of s.dust)d.z+=dz;}
+const stars=Array.from({length:650},()=>({x:between(-1,1),y:between(-1,1),r:between(.3,1.35),a:between(.1,.7),z:between(.1,1),p:between(0,TAU)}));
+let cam={x:0,y:0,z:0,zoom:1,yaw:0,pitch:0},target={...cam},selectedSector=null,selectedStock=null,entered=false,hover=null,hit=[],drag=null,t=0,last=0,scenario='mixed',customZoom=false,travel=0,tourTimer=null,tourIndex=0,touring=false,tourAct=false,soundOn=false;
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,W<900?1.35:1.75);canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const fmt=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2)+'%',money=n=>'₹'+Math.round(n).toLocaleString('en-IN')+' cr',color=n=>n>=0?'#90f8d5':'#ffc09e';
+function setScenario(v){scenario=v;for(const st of stocks){let offset=v==='rising'?1.35:v==='falling'?-1.35:0;st.move=+(st.base*(v==='volatile'?2.4:1)+offset).toFixed(2);}updateSummary();renderDetail();}
+function weighted(list){return list.reduce((a,s)=>a+s.cap*s.move,0)/list.reduce((a,s)=>a+s.cap,0)}
+function updateSummary(){let n=stocks.filter(s=>s.move>=0).length,m=weighted(stocks);$('marketmove').textContent=fmt(m);$('marketmove').className='big '+(m>=0?'up':'down');$('upcount').textContent=n+' advancing';$('downcount').textContent=(stocks.length-n)+' declining';$('upbar').style.flex=n;$('downbar').style.flex=stocks.length-n;}
+function project(x,y,z){let X=x-cam.x,Y=y-cam.y,Z=z-cam.z,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),xx=X*cy-Z*sy,zz=X*sy+Z*cy,yy=Y*cp-zz*sp;zz=Y*sp+zz*cp;let k=860/Math.max(230,860+zz),base=Math.min(W/1250,H/890)*cam.zoom;return {x:W*.5+xx*k*base,y:H*.51+yy*k*base,k:k*base,z:zz}}
+function rgba(hex,a){return 'rgba('+parseInt(hex.slice(1,3),16)+','+parseInt(hex.slice(3,5),16)+','+parseInt(hex.slice(5,7),16)+','+a+')'}
+function glow(x,y,r,c,a){if(r<.5||x<-r||y<-r||x>W+r||y>H+r)return;let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(c,a));g.addColorStop(.23,rgba(c,a*.4));g.addColorStop(1,rgba(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function label(txt,x,y,size,fill,align='center'){ctx.font='500 '+size+'px sans-serif';ctx.textAlign=align;ctx.fillStyle=fill;ctx.fillText(txt,x,y)}
+function rotated(s,x,y,z){let a=reduce?0:t*.032+s.id*.22,c=Math.cos(a),si=Math.sin(a),dx=x-s.x,dy=y-s.y;return [s.x+dx*c-dy*si,s.y+dx*si+dy*c,z+Math.sin(a)*dx*.24]}
+function draw(now){let dt=Math.min((now-last)/1000,.08)||.016;last=now;t+=dt;let ease=reduce?1:1-Math.exp(-dt*3.6);travel+=(Math.min(1,Math.abs(target.zoom-cam.zoom)*.65+Math.hypot(target.x-cam.x,target.y-cam.y)/260)-travel)*.12;if(selectedStock){const p=rotated(selectedStock.s,selectedStock.x,selectedStock.y,selectedStock.z);target.x=p[0]+(W>800&&!document.body.classList.contains('cinema')?38:0);target.y=p[1];target.z=p[2];}for(let k of Object.keys(cam))cam[k]+=(target[k]-cam[k])*ease;ctx.fillStyle='#04070d';ctx.fillRect(0,0,W,H);let bg=ctx.createRadialGradient(W*.5,H*.55,0,W*.5,H*.55,Math.max(W,H)*.68);bg.addColorStop(0,'#102332');bg.addColorStop(.5,'#080e1c');bg.addColorStop(1,'#03060b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+// Subtle volumetric field, following the camera.
+glow(W*.38-cam.yaw*100,H*.42,Math.max(W,H)*.58,'#244f71',.13);glow(W*.78,H*.76,Math.max(W,H)*.38,'#483a68',.11);
+for(let s of stars){let x=(((s.x+1)*W*.5-cam.yaw*W*.13*s.z)%W+W)%W,y=(((s.y+1)*H*.5-cam.pitch*H*.1*s.z)%H+H)%H;ctx.fillStyle=rgba('#c6e0ff',s.a*(.72+.28*Math.sin(t*.5+s.p)));if(!reduce&&travel>.08){let dx=x-W*.5,dy=y-H*.5;ctx.strokeStyle=rgba('#a4d7ff',s.a*travel*.48);ctx.lineWidth=s.r*.65;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx*travel*.075,y+dy*travel*.075);ctx.stroke();}ctx.fillRect(x,y,s.r,s.r);}
+hit=[];let overview=!selectedSector;for(let s of sectors){let p=project(s.x,s.y,s.z),f=selectedSector&&selectedSector!==s?.18:1;ctx.save();ctx.globalAlpha=f*.93;ctx.translate(p.x,p.y);ctx.rotate(s.tilt+(reduce?0:t*.032+s.id*.22));let n=410*p.k;ctx.drawImage(nebula[s.id],-n/2,-n/2,n,n);ctx.restore();glow(p.x,p.y,Math.max(15,150*p.k),s.color,.20*f);glow(p.x,p.y,Math.max(6,50*p.k),s.color,.32*f);for(let di=0;di<s.dust.length;di+=(gestureActive||W<900?2:1)){let d=s.dust[di];let q=project(...rotated(s,d.x,d.y,d.z)),rad=clamp(d.r*q.k,.25,3);if(q.x<0||q.y<0||q.x>W||q.y>H)continue;ctx.fillStyle=rgba(s.color,d.a*f*(.85+.15*Math.sin(t*.55+d.phase)));ctx.beginPath();ctx.arc(q.x,q.y,rad*.64,0,TAU);ctx.fill();}
+if(overview){let y=p.y+Math.max(44,91*p.k),m=weighted(s.stocks);label(s.name.toUpperCase(),p.x,y,clamp(14*p.k,10,16),'#dbe9f0');label(fmt(m),p.x,y+19,clamp(13*p.k,11,15),color(m));if(hover===s){ctx.strokeStyle=rgba(s.color,.7);ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(20,108*p.k),Math.max(15,75*p.k),0,0,TAU);ctx.stroke()}hit.push({obj:s,x:p.x,y:p.y,r:Math.max(37,79*p.k)});}}
+let projected=stocks.map(st=>({st,p:project(...rotated(st.s,st.x,st.y,st.z))})).sort((a,b)=>b.p.z-a.p.z);
+for(let {st,p} of projected){let f=selectedSector&&selectedSector!==st.s?.15:1;if(selectedStock&&st!==selectedStock)f*=.42;let radius=Math.max(1.7,Math.sqrt(st.cap/10000)*2.7*p.k),pulse=reduce?1:1+Math.sin(t*(1.3+st.activity*3)+st.phase)*(.10+st.activity*.10);let c=color(st.move);ctx.globalAlpha=f;let flareSize=radius*8.5*pulse;ctx.drawImage(st.move>=0?flareUp:flareDown,p.x-flareSize/2,p.y-flareSize/2,flareSize,flareSize);ctx.beginPath();ctx.arc(p.x,p.y,radius,0,TAU);ctx.fillStyle=rgba(c,.15);ctx.fill();ctx.lineWidth=clamp(p.k,.6,1.5);ctx.strokeStyle=rgba(c,.75);ctx.stroke();glow(p.x,p.y,radius*1.8,c,.9*f);ctx.fillStyle='#e8fff5';ctx.beginPath();ctx.arc(p.x,p.y,radius*.33,0,TAU);ctx.fill();if(radius>5){ctx.fillStyle=c;ctx.beginPath();let dir=st.move>=0?-1:1;const gy=p.y+dir*(radius+5);ctx.moveTo(p.x,gy+dir*3.5);ctx.lineTo(p.x-3,gy-dir*2.5);ctx.lineTo(p.x+3,gy-dir*2.5);ctx.closePath();ctx.fill()}ctx.globalAlpha=1;
+if(selectedSector===st.s){hit.push({obj:st,x:p.x,y:p.y,r:Math.max(12,radius*1.65)});if((!selectedStock||selectedStock===st)&&(W>600||hover===st||selectedStock===st)){label(st.name,p.x,p.y+radius+14,clamp(10*p.k,10,14),'#deeafa');if(hover===st||selectedStock===st){ctx.strokeStyle=c;ctx.beginPath();ctx.arc(p.x,p.y,radius+8,0,TAU);ctx.stroke();label(fmt(st.move),p.x,p.y+radius+30,12,c);}}}}
+requestAnimationFrame(draw)}
+function renderNav(){let out=$('sectors');out.replaceChildren();for(let item of [{name:'All market',id:-1},...sectors]){let b=document.createElement('button');b.className='sector-btn '+((item.id===-1&&!selectedSector)||selectedSector?.id===item.id?'active':'');b.textContent=item.name;b.onclick=()=>item.id===-1?goHome():chooseSector(item);out.append(b)}}
+function focus(x,y,z,zoom){target={x,y,z,zoom,yaw:Math.round(cam.yaw/TAU)*TAU,pitch:0};customZoom=false;}
+function goHome(){if(touring&&!tourAct)stopTour();selectedSector=null;selectedStock=null;hover=null;focus(0,0,0,1);$('readout').textContent='Market overview';renderNav();renderDetail();syncGestureChips()}
+function chooseSector(s){if(touring&&!tourAct)stopTour();selectedSector=s;selectedStock=null;hover=null;focus(s.x+(W>800&&!document.body.classList.contains('cinema')?65:0),s.y,s.z,2.8);$('readout').textContent=s.name+' galaxy';renderNav();renderDetail();syncGestureChips()}
+function chooseStock(st){if(touring&&!tourAct)stopTour();selectedSector=st.s;selectedStock=st;hover=null;focus(st.x+(W>800&&!document.body.classList.contains('cinema')?38:0),st.y,st.z,4.9);$('readout').textContent=st.s.name+' / '+st.name;renderNav();renderDetail();syncGestureChips()}
+function metric(k,v,cls=''){return '<div class="metric row"><span class="small">'+k+'</span><b class="'+cls+'">'+v+'</b></div>'}
+function renderDetail(){let d=$('detail');if(!selectedSector){d.hidden=true;return}d.hidden=false;let s=selectedSector,st=selectedStock;let m=st?st.move:weighted(s.stocks);d.innerHTML='<div class="row"><span class="eyebrow">Simulated '+(st?'stock':'sector')+' values</span><button class="close" aria-label="Go back">×</button></div><div class="detail-title">'+(st?st.name:s.name+' galaxy')+'</div><div class="big '+(m>=0?'up':'down')+'">'+fmt(m)+'</div>';
+if(st){d.innerHTML+=metric('Example market cap',money(st.cap))+metric('Activity index',Math.round(st.activity*100)+' / 100')+metric('Sector',s.name)+'<p class="hint">Company name is illustrative. All financial values are synthetic; not a quote or valuation.</p><button id="backsector">Back to sector</button>';d.querySelector('#backsector').onclick=()=>chooseSector(s)}
+else{let ups=s.stocks.filter(x=>x.move>=0).length;d.innerHTML+=metric('Advancing / declining',ups+' / '+(s.stocks.length-ups))+metric('Example combined cap',money(s.stocks.reduce((a,x)=>a+x.cap,0)))+'<div class="stock-list"></div><p class="hint">Select any example stock to travel closer.</p>';for(let x of s.stocks){let b=document.createElement('button');b.innerHTML='<span>'+x.name+'</span><span class="'+(x.move>=0?'up':'down')+'">'+fmt(x.move)+'</span>';b.onclick=()=>chooseStock(x);d.querySelector('.stock-list').append(b)}}d.querySelector('.close').onclick=()=>st?chooseSector(s):goHome();}
+function hitTest(x,y){let best=null,dist=Infinity;for(let h of hit){let d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d/h.r<dist){best=h.obj;dist=d/h.r}}return best}
+
+const pointers=new Map();let touchZoom=null,skipTap=false;
+function manualOrbit(dx,dy){target.yaw+=dx;target.pitch=clamp(target.pitch+dy,-1.12,1.12);customZoom=true;}
+function manualZoom(f){target.zoom=clamp(target.zoom*f,.55,7.5);customZoom=true;}
+function resetAngle(){target.yaw=Math.round(cam.yaw/TAU)*TAU;target.pitch=0;}
+function startDirect(){if(touring)stopTour();if(gestureActive)gestureState.blockUntil=performance.now()+500;}
+canvas.addEventListener('pointerdown',e=>{
+ if(!entered)return;startDirect();pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});try{canvas.setPointerCapture(e.pointerId)}catch{}
+ if(pointers.size===1){drag={x:e.clientX,y:e.clientY,moved:false};skipTap=false;}
+ if(pointers.size===2){let [a,b]=[...pointers.values()];touchZoom={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),zoom:target.zoom};skipTap=true;drag=null;}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(pointers.has(e.pointerId)){
+   const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(touchZoom&&pointers.size>=2){let [a,b]=[...pointers.values()];target.zoom=clamp(touchZoom.zoom*Math.hypot(a.x-b.x,a.y-b.y)/touchZoom.distance,.55,7.5);customZoom=true;return;}
+   if(drag){let dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved){manualOrbit(dx*TAU/Math.max(W,640),dy*PI/Math.max(H,450));canvas.style.cursor='grabbing';return;}}
+ }
+ hover=hitTest(e.clientX,e.clientY);canvas.style.cursor=hover?'pointer':'grab';
+});
+function releasePointer(e,cancel=false){const tap=!cancel&&!skipTap&&drag&&!drag.moved&&pointers.size===1;pointers.delete(e.pointerId);if(tap){let a=hitTest(e.clientX,e.clientY);if(a)a.s?chooseStock(a):chooseSector(a);}if(pointers.size===0){drag=null;touchZoom=null;skipTap=false;canvas.style.cursor='grab';}else if(pointers.size===1){let p=[...pointers.values()][0];drag={x:p.x,y:p.y,moved:true};touchZoom=null;skipTap=true;}}
+canvas.addEventListener('pointerup',e=>releasePointer(e));canvas.addEventListener('pointercancel',e=>releasePointer(e,true));
+canvas.addEventListener('wheel',e=>{if(!entered)return;startDirect();e.preventDefault();manualZoom(Math.exp(-e.deltaY*.0013))},{passive:false});
+for(const b of document.querySelectorAll('[data-orbit]'))b.onclick=()=>{startDirect();manualOrbit(Number(b.dataset.orbit)*.36,0);};
+$('tiltUp').onclick=()=>{startDirect();manualOrbit(0,-.24)};$('tiltDown').onclick=()=>{startDirect();manualOrbit(0,.24)};
+$('zoomIn').onclick=()=>{startDirect();manualZoom(1.25)};$('zoomOut').onclick=()=>{startDirect();manualZoom(.8)};$('resetOrbit').onclick=()=>{startDirect();resetAngle()};
+document.addEventListener('keydown',e=>{if(!entered||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;const step=.24;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(e.key)){e.preventDefault();startDirect();if(e.key==='ArrowLeft')manualOrbit(-step,0);if(e.key==='ArrowRight')manualOrbit(step,0);if(e.key==='ArrowUp')manualOrbit(0,-step);if(e.key==='ArrowDown')manualOrbit(0,step);if(e.key==='-' )manualZoom(.85);if(e.key==='+'||e.key==='=')manualZoom(1.18);}if(e.key.toLowerCase()==='r'){startDirect();resetAngle();}});
+$('search').addEventListener('input',()=>{let q=$('search').value.trim().toLowerCase(),r=$('results');r.replaceChildren();r.hidden=!q;if(!q)return;let list=stocks.filter(s=>s.name.toLowerCase().includes(q));if(!list.length){let d=document.createElement('div');d.className='empty';d.textContent='No matching example stock';r.append(d)}for(let s of list){let b=document.createElement('button');b.innerHTML='<span>'+s.name+'</span><span class="small">'+s.s.name+'</span>';b.onclick=()=>{chooseStock(s);r.hidden=true;$('search').value=''};r.append(b)}});
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter')$('results').querySelector('button')?.click();if(e.key==='Escape'){$('results').hidden=true;$('search').blur();e.stopPropagation()}});
+$('scenario').onchange=e=>setScenario(e.target.value);
+function enter(withSound){entered=true;$('intro').classList.add('hidden');$('enter').tabIndex=-1;$('enterSound').tabIndex=-1;$('enterGesture').tabIndex=-1;cam.zoom=reduce?1:.32;target.zoom=1;setTimeout(()=>$('intro').hidden=true,reduce?0:1150);if(withSound)toggleSound(true);}
+$('enter').onclick=()=>enter(false);$('enterSound').onclick=()=>enter(true);$('enterGesture').onclick=()=>{enter(false);startGesture();};
+const audioEl=$('ambient');audioEl.volume=.65;
+async function toggleSound(on){if(on){try{audioEl.volume=.65;await audioEl.play();soundOn=true;}catch{soundOn=false;toast('Sound could not start. Try the sound control again.')}}else{audioEl.pause();soundOn=false;}$('sound').setAttribute('aria-pressed',String(soundOn));$('sound').textContent=soundOn?'Sound on':'Sound off';}
+$('sound').onclick=()=>toggleSound(!soundOn);
+function stopTour(){touring=false;clearTimeout(tourTimer);$('tour').setAttribute('aria-pressed','false');$('tour').textContent='Galaxy tour';$('tour-caption').hidden=true;}
+function tourStep(){if(!touring)return;tourAct=true;if(tourIndex===0){goHome();$('tour-name').textContent='The entire universe';$('tour-fact').textContent=stocks.length+' example stocks • '+sectors.length+' galaxies';}else{const s=sectors[tourIndex-1];chooseSector(s);$('tour-name').textContent=s.name+' galaxy';$('tour-fact').textContent=s.stocks.length+' example stocks • '+fmt(weighted(s.stocks))+' simulated move';}tourAct=false;tourIndex=(tourIndex+1)%(sectors.length+1);tourTimer=setTimeout(tourStep,7000);}
+function startTour(){if(touring){stopTour();return;}touring=true;tourIndex=0;$('tour').setAttribute('aria-pressed','true');$('tour').textContent='Stop tour';$('tour-caption').hidden=false;tourStep();}
+$('tour').onclick=startTour;
+function cinema(on){document.body.classList.toggle('cinema',on);if(selectedStock)focus(selectedStock.x+(on?0:W>800?38:0),selectedStock.y,selectedStock.z,target.zoom);else if(selectedSector)focus(selectedSector.x+(on?0:W>800?65:0),selectedSector.y,selectedSector.z,target.zoom)}$('cinema').onclick=()=>cinema(true);$('cinema-exit').onclick=()=>cinema(false);
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Fullscreen is unavailable in this browser. Use Cinema and landscape orientation.')}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(touring){stopTour();goHome();return;}if(document.body.classList.contains('cinema'))cinema(false);else if(selectedStock)chooseSector(selectedSector);else goHome()}if(!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)&&entered){if(e.key.toLowerCase()==='c')cinema(!document.body.classList.contains('cinema'));if(e.key.toLowerCase()==='t')startTour();if(e.key.toLowerCase()==='m')toggleSound(!soundOn)}});
+// Local webcam inference, explicit enable/disable, no frame upload or recording.
+const GESTURE_CONFIG={pinchClose:.38,pinchOpen:.56,pinchHold:80,fistHold:650,frameMs:55,margin:.22,dwellMs:700};
+const visionURL='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
+const modelURL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+let handModel=null,modelLoading=null,gestureStream=null,gestureSession=0,gestureActive=false,gestureLoading=false,gestureRAF=0,gesturePreview=false,lastInference=0,lastVideoTime=-1;
+const gv=$('gestureVideo'), gh=$('gestureHUD'), hc=$('handCursor'), gp=$('landmarkView');
+const gestureState={x:0,y:0,visible:false,pinch:false,pinchSince:0,pinchFired:false,pinchTarget:null,fistSince:0,fistFired:false,zoomBase:null,missingSince:0,orbitAnchor:null,dwellTarget:null,dwellSince:0,lockedTarget:null,blockUntil:0};
+function clearGestureState(){hover=null;Object.assign(gestureState,{visible:false,pinch:false,pinchSince:0,pinchFired:false,pinchTarget:null,fistSince:0,fistFired:false,zoomBase:null,missingSince:0,orbitAnchor:null,dwellTarget:null,dwellSince:0,lockedTarget:null,blockUntil:0});hc.hidden=true;hc.classList.remove('pinch','targeted');$('handProgress').style.setProperty('--dwell','0deg');$('gestureBack').classList.remove('targeted');$('gestureHome').classList.remove('targeted');}
+function setGestureStatus(msg){if($('gestureStatus').textContent!==msg)$('gestureStatus').textContent=msg;}
+function syncGestureChips(){const visible=gestureActive&&!!selectedSector;$('gestureBack').hidden=!visible;$('gestureHome').hidden=!visible;}
+function backGesture(){if(selectedStock)chooseSector(selectedSector);else if(selectedSector)goHome();else if(customZoom)goHome();}
+$('gestureBack').onclick=backGesture;$('gestureHome').onclick=goHome;
+function d2(a,b,aspect=1){return Math.hypot((a.x-b.x)*aspect,a.y-b.y);}
+function handFeatures(lm,aspect=1){
+ const wrist=lm[0],palm=Math.max(.035,d2(wrist,lm[9],aspect),d2(lm[5],lm[17],aspect));
+ const fingers=[[8,6],[12,10],[16,14],[20,18]];
+ const extended=fingers.filter(([tip,pip])=>d2(lm[tip],wrist,aspect)>d2(lm[pip],wrist,aspect)+palm*.12).length;
+ const curled=fingers.filter(([tip,pip])=>d2(lm[tip],wrist,aspect)<d2(lm[pip],wrist,aspect)+palm*.04).length;
+ return {pinch:d2(lm[4],lm[8],aspect)/palm,fist:curled===4,open:extended>=3,palmOpen:extended===4,point:lm[8],palm:lm[9]};
+}
+function mapHand(point,width,height){const m=Number($('reach').value)||GESTURE_CONFIG.margin;return{x:clamp((1-point.x-m)/(1-2*m),0,1)*width,y:clamp((point.y-m)/(1-2*m),0,1)*height};}
+function resolveGestureTarget(x,y){
+ for(const id of ['gestureBack','gestureHome']){const e=$(id);if(e.hidden)continue;const r=e.getBoundingClientRect();if(x>=r.left-10&&x<=r.right+10&&y>=r.top-10&&y<=r.bottom+10)return id==='gestureBack'?'back':'home';}
+ let best=null,score=Infinity;for(const h of hit){const d=Math.hypot(h.x-x,h.y-y),reach=h.r+(h.obj.s?28:31);if(d<reach&&d/reach<score){best=h.obj;score=d/reach;}}return best;
+}
+function targetName(a){if(a==='back')return 'Back';if(a==='home')return 'All market';return a?.s?a.name:a?.name?a.name+' galaxy':'';}
+function updateGestureCursor(a,pinch,progress=0){
+ const found=hit.find(h=>h.obj===a);const x=found?gestureState.x+(found.x-gestureState.x)*.44:gestureState.x,y=found?gestureState.y+(found.y-gestureState.y)*.44:gestureState.y;hc.hidden=false;hc.style.left=x+'px';hc.style.top=y+'px';$('handProgress').style.setProperty('--dwell',clamp(progress,0,1)*360+'deg');hc.classList.toggle('pinch',pinch);hc.classList.toggle('targeted',!!a);
+ $('gestureBack').classList.toggle('targeted',a==='back');$('gestureHome').classList.toggle('targeted',a==='home');
+ $('handTarget').textContent=targetName(a)||'';
+}
+function fireGesture(a){if(touring)stopTour();if(a==='back')backGesture();else if(a==='home')goHome();else if(a){a.s?chooseStock(a):chooseSector(a)}}
+
+function resetSelection(st){st.pinch=false;st.pinchSince=0;st.pinchFired=false;st.pinchTarget=null;st.dwellTarget=null;st.dwellSince=0;st.lockedTarget=null}
+function processHands(hands,now,aspect=1){
+ const st=gestureState;
+ if(!hands.length){if(!st.missingSince)st.missingSince=now;if(now-st.missingSince>300){const until=st.blockUntil;clearGestureState();st.blockUntil=until;setGestureStatus('Show one hand to begin');}return;}
+ st.missingSince=0;const fs=hands.map(h=>handFeatures(h,aspect));
+ if(fs.length>1&&fs[0].open&&fs[1].open){
+   const separation=d2(fs[0].palm,fs[1].palm,aspect);
+   if(!st.zoomBase&&separation>.06){st.zoomBase={separation,zoom:target.zoom};if(touring)stopTour();}
+   if(st.zoomBase){target.zoom=clamp(st.zoomBase.zoom*Math.pow(separation/st.zoomBase.separation,1.4),.55,7.5);customZoom=true;}
+   resetSelection(st);st.orbitAnchor=null;st.fistSince=0;st.fistFired=false;st.visible=false;hc.hidden=true;setGestureStatus('Two hands · zoom');return;
+ }
+ if(fs.length>1){resetSelection(st);st.zoomBase=null;st.orbitAnchor=null;hc.hidden=true;setGestureStatus('Open both hands to zoom');return;}
+ if(st.zoomBase){st.zoomBase=null;st.visible=false;st.blockUntil=now+350;resetSelection(st);}
+ const f=fs[0];
+ if(f.fist){if(!st.fistSince)st.fistSince=now;resetSelection(st);st.orbitAnchor=null;hc.hidden=true;st.visible=false;
+   if(!st.fistFired&&now-st.fistSince>=GESTURE_CONFIG.fistHold){st.fistFired=true;st.blockUntil=now+1200;fireGesture('back');setGestureStatus('Back · release fist');}else if(!st.fistFired)setGestureStatus('Hold fist to go back');return;}
+ st.fistSince=0;st.fistFired=false;
+ // Four extended fingers and released thumb: move palm to rotate the 3D world,
+ // then point with index or pinch to resume selection. Continuous relative motion.
+ if(f.palmOpen&&f.pinch>GESTURE_CONFIG.pinchOpen&&!st.pinch){
+   const p=f.palm;
+   if(st.orbitAnchor){const dx=(st.orbitAnchor.x-p.x)*4.9,dy=(p.y-st.orbitAnchor.y)*4.0;if(Math.abs(dx)+Math.abs(dy)>.012){if(touring)stopTour();manualOrbit(dx,dy);}}
+   st.orbitAnchor={x:p.x,y:p.y};resetSelection(st);st.visible=false;hc.hidden=true;hover=null;setGestureStatus('Open palm · move to orbit');return;
+ }
+ if(st.orbitAnchor){st.orbitAnchor=null;st.visible=false;st.blockUntil=now+300;}
+ let pt=mapHand(f.point,W,H);
+ if(!st.visible){st.x=pt.x;st.y=pt.y;st.visible=true;}else{let delta=Math.hypot(pt.x-st.x,pt.y-st.y);let gain=.34+.40*clamp(delta/130,0,1);st.x+=(pt.x-st.x)*gain;st.y+=(pt.y-st.y)*gain;}
+ let a=resolveGestureTarget(st.x,st.y);if(now<st.blockUntil){hover=typeof a==='object'?a:null;updateGestureCursor(a,false,0);setGestureStatus('Move to your next target');return;}
+ if(!st.pinch&&f.pinch<GESTURE_CONFIG.pinchClose){st.pinch=true;st.pinchSince=now;st.pinchFired=false;st.pinchTarget=a;}
+ if(st.pinch&&f.pinch>GESTURE_CONFIG.pinchOpen){st.pinch=false;st.pinchFired=false;st.pinchTarget=null;}
+ if(st.pinch&&!st.pinchFired&&now-st.pinchSince>=GESTURE_CONFIG.pinchHold){st.pinchFired=true;if(st.pinchTarget){st.lockedTarget=st.pinchTarget;st.blockUntil=now+1200;fireGesture(st.pinchTarget);}}
+ // One dwell per target. A new target or moving away clears the latch.
+ let progress=0;
+ if(!st.pinch&&$('dwellSwitch').checked&&a){
+   if(a!==st.dwellTarget){st.dwellTarget=a;st.dwellSince=now;if(a!==st.lockedTarget)st.lockedTarget=null;}
+   if(a!==st.lockedTarget){progress=clamp((now-st.dwellSince)/GESTURE_CONFIG.dwellMs,0,1);if(progress>=1){st.lockedTarget=a;st.blockUntil=now+1400;fireGesture(a);}}
+ }else if(!a&&!st.pinch){st.dwellTarget=null;st.dwellSince=0;st.lockedTarget=null;}
+ else if(st.pinch){st.dwellTarget=null;st.dwellSince=0;}
+ const active=st.pinch?st.pinchTarget:a;hover=typeof active==='object'?active:null;updateGestureCursor(active,st.pinch,progress);
+ setGestureStatus(st.pinch?(st.pinchFired?'Selected · release pinch':'Pinch · hold briefly'):(active?($('dwellSwitch').checked?'Hold to select '+targetName(active):'Pinch to select '+targetName(active)):'Point at a galaxy or stock'));
+}
+const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function previewHands(hands){if(!gesturePreview||document.body.classList.contains('cinema'))return;const c=gp.getContext('2d'),w=gp.width,h=gp.height; c.clearRect(0,0,w,h);if(!gv.videoWidth||!gv.videoHeight)return;
+ const k=Math.min(w/gv.videoWidth,h/gv.videoHeight),vw=gv.videoWidth*k,vh=gv.videoHeight*k,ox=(w-vw)/2,oy=(h-vh)/2;
+ c.save();c.translate(w,0);c.scale(-1,1);c.drawImage(gv,ox,oy,vw,vh);c.restore();
+ for(const lm of hands){let x=i=>ox+(1-lm[i].x)*vw,y=i=>oy+lm[i].y*vh;c.lineWidth=1.6;c.strokeStyle='#8ff9d6';c.beginPath();for(const [i,j] of handEdges){c.moveTo(x(i),y(i));c.lineTo(x(j),y(j));}c.stroke();for(let i=0;i<21;i++){c.beginPath();c.arc(x(i),y(i),i===8?4:2.3,0,TAU);c.fillStyle=i===8?'#ffe0a5':'#baffed';c.fill();}}
+}
+function scheduleGesture(){gestureRAF=requestAnimationFrame(gestureLoop);}
+function gestureLoop(now){if(!gestureActive||!gestureStream)return;scheduleGesture();if(now-lastInference<GESTURE_CONFIG.frameMs||gv.readyState<2||gv.currentTime===lastVideoTime)return;lastInference=now;lastVideoTime=gv.currentTime;try{const result=handModel.detectForVideo(gv,performance.now());const hands=result.landmarks||[],aspect=gv.videoWidth/Math.max(1,gv.videoHeight);processHands(hands,now,aspect);previewHands(hands);}catch(e){stopGesture(false);setGestureStatus('Tracking stopped. Re-enable camera to retry.');}}
+async function loadHandModel(){
+ if(handModel)return handModel;if(modelLoading)return modelLoading;
+ modelLoading=(async()=>{const {FilesetResolver,HandLandmarker}=await import(visionURL+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(visionURL+'/wasm');const make=delegate=>HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:modelURL,delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});try{return await make('GPU')}catch{return await make('CPU')}})();
+ try{handModel=await modelLoading;return handModel;}finally{modelLoading=null;}
+}
+function stopGesture(hide=true){gestureSession++;gestureLoading=false;gestureActive=false;if(gestureRAF)cancelAnimationFrame(gestureRAF);gestureRAF=0;for(const track of gestureStream?.getTracks()||[])track.stop();gestureStream=null;gv.srcObject=null;clearGestureState();syncGestureChips();$('gestureEnable').setAttribute('aria-pressed','false');$('gestureEnable').textContent='Hand control';gh.hidden=hide;setGestureStatus('Camera off');}
+async function startGesture(){
+ if(gestureLoading||gestureActive){stopGesture();return;}
+ const session=++gestureSession;gestureLoading=true;gh.hidden=false;gesturePreview=false;$('previewBox').hidden=true;$('gesturePreview').textContent='Show preview';$('gesturePreview').setAttribute('aria-pressed','false');$('gestureEnable').textContent='Cancel hand control';
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){stopGesture(false);setGestureStatus('Open on HTTPS or localhost to enable the webcam.');return;}
+ setGestureStatus('Waiting for camera permission…');
+ try{
+   let stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+   if(session!==gestureSession){stream.getTracks().forEach(tr=>tr.stop());return;}
+   gestureStream=stream;gv.srcObject=stream;for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(session===gestureSession){stopGesture(false);setGestureStatus('Camera disconnected. Enable again.');}});
+   await gv.play();if(session!==gestureSession)return;
+   setGestureStatus('Loading hand-tracking model…');await Promise.race([loadHandModel(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Model load timed out')),45000))]);if(session!==gestureSession)return;
+   gestureLoading=false;gestureActive=true;lastInference=0;lastVideoTime=-1;if(touring)stopTour();$('gestureEnable').setAttribute('aria-pressed','true');$('gestureEnable').textContent='Hand control on';syncGestureChips();setGestureStatus('Show one hand to begin');scheduleGesture();
+ }catch(e){if(session!==gestureSession)return;stopGesture(false);
+   const msg=e?.name==='NotAllowedError'?'Camera permission denied. Allow camera and try again.':e?.name==='NotFoundError'?'No webcam found. Connect a camera and try again.':e?.name==='NotReadableError'?'Camera is busy or unavailable. Close other camera apps.':'Model or camera unavailable. Check internet and camera permissions; mouse still works.';
+   setGestureStatus(msg);
+ }
+}
+$('gestureEnable').onclick=()=>gestureActive||gestureLoading?stopGesture():startGesture();
+$('gestureStop').onclick=()=>stopGesture();
+$('gesturePreview').onclick=()=>{gesturePreview=!gesturePreview;$('previewBox').hidden=!gesturePreview;$('gesturePreview').textContent=gesturePreview?'Hide preview':'Show preview';$('gesturePreview').setAttribute('aria-pressed',String(gesturePreview));};
+$('gestureReset').onclick=()=>{goHome();clearGestureState();};
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&entered&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){gestureActive||gestureLoading?stopGesture():startGesture();}});
+addEventListener('pagehide',()=>stopGesture());
+
+setScenario('mixed');renderNav();cam.zoom=.75;target.zoom=.8;requestAnimationFrame(draw);
+</script></body></html>
