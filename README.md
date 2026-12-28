@@ -1,6 +1,6 @@
-# The Market Universe — Experiment 01 / Phase 05
+# The Market Universe — Experiment 01 / Phase 06
 
-An immersive, simulated Indian-market universe for a laptop, phone or projector. Six sector galaxies, 50 illustrative stocks, an original ambient soundtrack, and browser-based hand and voice control. All market values are synthetic; they are not live quotes.
+An immersive, simulated Indian-market universe for a laptop, phone or projector. Six sector galaxies, 50 illustrative stocks, an original ambient soundtrack, browser-based hand and voice control, and interactive synthetic stock histories. All market values are synthetic; they are not live quotes.
 
 ## Run
 
@@ -40,6 +40,19 @@ Example English commands:
 
 Try Chrome on HTTPS with an enabled microphone and internet connection. Browser support and speech recognition availability vary; the browser may process microphone audio on its own service. This app does not store audio or transcripts. If speech is unsupported or permission is denied, type commands in the same panel. Spoken responses can be disabled. Live/historical data are not connected; rankings and comparisons are synthetic. The feature uses finite command patterns, not a general AI conversation model.
 
+## Time Journey (Phase 06)
+
+Select a stock and choose **Explore price history**, using a mouse, touch, the gesture cursor or the voice command “show history.” Each of the 50 example stocks has a deterministic, invented monthly index series (January 2016 through December 2026); this is not historic market data. Every selected range rebases the stock and optional comparison to 100 at its first month, and shows the synthetic percentage change to the selected month. The benchmark is illustrative, not an actual Nifty 50 series. The series are independent of the session scenario control.
+
+- **Point/sweep** left or right to move through the months; pinch to hold a point, then move the hand intentionally to resume.
+- **Spread two open hands** to zoom into a smaller date range; bring hands closer to zoom out.
+- **Hold a fist** to return to the selected stock.
+- Drag the chart, move the timeline slider, or use arrow keys and 1Y / 3Y / 5Y / 10Y / All range buttons.
+- Say “Take me to 2020”, “show me the last five years”, “compare with Infosys”, “compare with benchmark”, “zoom in”, “hold this month”, or “back to stock”. The app confirms that actual Nifty 50 data is unavailable if asked for it.
+- Use the comparison selector to overlay one additional synthetic series. High and low month labels describe only the illustrative dataset; no invented historical events are presented as fact.
+
+Cinema mode and the webcam/microphone controls remain available. A real-data release will require an authorized historical data source, listing-date and corporate-action handling, and verified market/company events before presenting factual history.
+
 ## Implementation
 
 Canvas 2D with 3D perspective projection, depth-separated galaxy positions, continuous orbit, dynamic focal points, and touch navigation. MediaPipe Tasks Vision 0.10.21 loads from jsDelivr, with Google's Hand Landmarker model; inference runs locally (GPU preferred, CPU fallback). The ambient MP3 is bundled in assets. No backend, telemetry or login is required.
@@ -47,3 +60,6 @@ Canvas 2D with 3D perspective projection, depth-separated galaxy positions, cont
 Gesture logic, perspective projection, pointer/touch zoom and scenario calculations were checked with simulated inputs. Physical camera inference, browser device compatibility and projector performance require testing on the target hardware.
 
 Phase 05 command routing and speech lifecycle were tested with simulated browser events in a JavaScript harness; live microphone, browser rendering and recognition accuracy still require testing on the target device.
+
+
+Phase 06 timeline calculations, chart markup, range and date selection, voice command routing, point/pinch/two-hand/fist gesture state logic, and return navigation were checked against mocked inputs in a JavaScript harness. Actual camera/microphone performance, rendered layout and projector testing are pending.
